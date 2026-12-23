@@ -1,0 +1,61 @@
+<!-- pairrun -->
+## pairrun · ✅ 24 passed
+
+ℹ️ Environment drift: LCP in "executions" rose with run order on both sides (τ +0.55 base, +0.47 PR). Pairing cancels drift both sides share, but the machine wasn't steady.
+
+ℹ️ Environment drift: FCP in "executions" rose with run order on both sides (τ +0.56 base, +0.46 PR). Pairing cancels drift both sides share, but the machine wasn't steady.
+
+ℹ️ Environment drift: LCP in "definitions" rose with run order on both sides (τ +0.64 base, +0.62 PR). Pairing cancels drift both sides share, but the machine wasn't steady.
+
+ℹ️ Environment drift: FCP in "definitions" rose with run order on both sides (τ +0.64 base, +0.62 PR). Pairing cancels drift both sides share, but the machine wasn't steady.
+
+ℹ️ Environment drift: LCP in "definition" rose with run order on both sides (τ +0.49 base, +0.55 PR). Pairing cancels drift both sides share, but the machine wasn't steady.
+
+ℹ️ Environment drift: FCP in "definition" rose with run order on both sides (τ +0.53 base, +0.58 PR). Pairing cancels drift both sides share, but the machine wasn't steady.
+
+ℹ️ Memory growth in "executions" wasn't checked: no link on /executions leads back to /, where the flow starts.
+
+<details><summary>24 passed · smallest change this run could catch</summary>
+
+| | Flow · step | Metric | Change | Could catch |
+|---|---|---|---|---|
+| ✅ | executions | LCP | ±0% (−7 ms) (−1% … ±0%) | 5.0% |
+| ✅ | executions | CLS | ±0.000 (±0.000 … ±0.000) | 0.020 |
+| ✅ | executions | FCP | ±0% (−2 ms) (−2% … +1%) | 10.0% |
+| ✅ | executions | TTFB | −4% (±0 ms) (−16% … +8%) | 23.4% |
+| ✅ | executions | Main-thread CPU | −1% (−5 ms) (−2% … +1%) | 5.0% |
+| ✅ | executions | Server CPU | +2% (+5 ms) (−4% … +7%) | 10.0% |
+| ✅ | executions | Requests in all | 11, unchanged (every run) | any change in every run |
+| ✅ | executions | Queries in all | 6, unchanged (every run) | +5 queries or +20% in a step, in every run |
+| ✅ | definitions | LCP | −1% (−4 ms) (−2% … ±0%) | 5.0% |
+| ✅ | definitions | CLS | ±0.000 (±0.000 … ±0.000) | 0.020 |
+| ✅ | definitions | FCP | −1% (−4 ms) (−2% … ±0%) | 10.0% |
+| ✅ | definitions | TTFB | +3% (±0 ms) (−3% … +9%) | 10.0% |
+| ✅ | definitions | Main-thread CPU | −1% (−6 ms) (−3% … +1%) | 5.0% |
+| ✅ | definitions | Server CPU | +3% (+5 ms) (−2% … +8%) | 10.0% |
+| ✅ | definitions | Requests in all | 10, unchanged (every run) | any change in every run |
+| ✅ | definitions | Queries in all | 2, unchanged (every run) | +5 queries or +20% in a step, in every run |
+| ✅ | definition | LCP | ±0% (+2 ms) (−1% … +1%) | 5.0% |
+| ✅ | definition | CLS | ±0.000 (±0.000 … ±0.000) | 0.020 |
+| ✅ | definition | FCP | ±0% (+2 ms) (−1% … +1%) | 10.0% |
+| ✅ | definition | TTFB | +6% (±0 ms) (−9% … +20%) | 25.2% |
+| ✅ | definition | Main-thread CPU | ±0% (+2 ms) (−1% … +2%) | 5.0% |
+| ✅ | definition | Server CPU | +2% (+5 ms) (−6% … +8%) | 13.5% |
+| ✅ | definition | Requests in all | 13, unchanged (every run) | any change in every run |
+| ✅ | definition | Queries in all | 4, unchanged (every run) | +5 queries or +20% in a step, in every run |
+</details>
+
+<details><summary>How this was measured</summary>
+
+20 pairs (checked at 20: every blocking metric decided), alternating (base, PR, PR, base…) on one machine (GitHub-hosted, 4 vCPUs, AMD EPYC 9V74 80-Core Processor), one warm-up per side thrown away, fresh browser context every run. Browser: chromium 161.0.8219.4.
+All flows ran: there's no flow coverage for this merge base yet (the warm workflow on the default branch records it).
+Base: `123112b001431440065c6d41bd9fd4ecbd8a0b5e` at merge base `123112b`; PR: `66f8b5594d4482d9325d72be04f11aa116e8bad5` at `66f8b55`. Started with plain commands; the side not being measured was paused.
+Server spans: other_sql queries from OpenTelemetry (the app's own OpenTelemetry).
+Third parties blocked on both sides: 2 domains (`assets.conductor-oss.org`, `fonts.googleapis.com`).
+Paired Wilcoxon + Hodges-Lehmann with a bootstrap interval; Holm-corrected for LCP and CLS, Benjamini-Hochberg for the rest.
+Requests and errors are exact counts per flow step (each step waits until the network is quiet). A finding is reported only if it shows in every PR run and in no base run; a new error, in at least half of the PR runs and no base run.
+The diagnostic runs also recorded CPU profiles (a sample every 250 µs, browser and Node server). A function counts as slower when both PR runs spent more time in it than both base runs, by at least 5 ms and 20%; it explains a CPU result but never decides one. Those runs record coverage too, which keeps V8 from optimizing, so a function's times there are larger than in the timed runs: compare base's with the PR's.
+Database queries are counted per flow step from the server spans above (and from Postgres's statement log for a Postgres database); a query's shape is its text with the values stripped. The time after a count (`24× · 14 ms`) is how long those queries kept the page waiting: each query's own time plus the wait until the next one, up to 10 ms.
+A query is slower when its time per execution is at least 50% longer over the pairs (the interval's lower end) and costs at least 2 ms more per run; that warns, and blocks when Postgres's plan for it has a new full scan.
+Took 10 min 10 s · raw samples: `result.json in the pairrun-results artifact`
+</details>
