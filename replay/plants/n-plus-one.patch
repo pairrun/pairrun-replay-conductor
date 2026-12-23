@@ -1,0 +1,14 @@
+diff --git a/rest/src/main/java/com/netflix/conductor/rest/controllers/MetadataResource.java b/rest/src/main/java/com/netflix/conductor/rest/controllers/MetadataResource.java
+index e9406d5bf..3ea53bd62 100644
+--- a/rest/src/main/java/com/netflix/conductor/rest/controllers/MetadataResource.java
++++ b/rest/src/main/java/com/netflix/conductor/rest/controllers/MetadataResource.java
+@@ -95,6 +95,9 @@ public class MetadataResource {
+     public List<WorkflowDef> getAll(
+             @RequestParam(value = "classifier", required = false) String classifier) {
+         List<WorkflowDef> allWorkflows = metadataService.getWorkflowDefs();
++        for (WorkflowDef def : allWorkflows) {
++            metadataService.findWorkflowDef(def.getName(), null);
++        }
+         // Optional classifier filter powering e.g. agent def vs workflow def views. The
+         // classifier is derived from each def's metadata map: "workflow" matches untagged
+         // (plain) defs; any other value matches the derived tag literally.
