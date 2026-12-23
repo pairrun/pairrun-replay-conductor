@@ -42,5 +42,5 @@ aa31	-	7619a7da4b06494c849e9c512269bbd34bd2fe38	7619a7da4b06494c849e9c512269bbd3
 aa32	-	7619a7da4b06494c849e9c512269bbd34bd2fe38	7619a7da4b06494c849e9c512269bbd34bd2fe38	A/A: the newest merged commit against itself
 aa33	-	7619a7da4b06494c849e9c512269bbd34bd2fe38	7619a7da4b06494c849e9c512269bbd34bd2fe38	A/A: the newest merged commit against itself
 try	-	7619a7da4b06494c849e9c512269bbd34bd2fe38	7619a7da4b06494c849e9c512269bbd34bd2fe38	Trial of the setup, quick mode, not counted
-plant-n1	-	7619a7da4b06494c849e9c512269bbd34bd2fe38	7619a7da4b06494c849e9c512269bbd34bd2fe38	Plant: n-plus-one	n-plus-one.patch
 plant-slow	-	7619a7da4b06494c849e9c512269bbd34bd2fe38	7619a7da4b06494c849e9c512269bbd34bd2fe38	Plant: slow-handler	slow-handler.patch
+plant-n1	-	7619a7da4b06494c849e9c512269bbd34bd2fe38	7619a7da4b06494c849e9c512269bbd34bd2fe38	Plant: n-plus-one	n-plus-one.patch
