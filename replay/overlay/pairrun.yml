@@ -1,0 +1,20 @@
+# By hand, from the command `pairrun init --yes` (1.4.0) gave with its refusal: it couldn't be sure
+# about the app's databases. The default is a SQLite file in the app's folder; no address is needed.
+version: 1
+
+app:
+  # The pages first (build_ui_next.sh): the server's jar takes them in.
+  build: >-
+    (cd ui-next && npx --yes pnpm@10 install --frozen-lockfile && NODE_OPTIONS=--max-old-space-size=4096 npx --yes pnpm@10 build)
+    && ./gradlew --no-daemon :conductor-server:bootJar -x spotlessCheck -Dorg.gradle.jvmargs=-Xmx2g
+  start: SERVER_PORT=$PORT SPRING_DATASOURCE_URL='jdbc:sqlite:pairrun.db?busy_timeout=15000&journal_mode=WAL' java -jar "$(ls server/build/libs/*boot*.jar | head -1)"
+  ready: /health
+  seed: bash perf/seed.sh
+  unset: [SPRING*, JAVA_TOOL_OPTIONS, JDK_JAVA_OPTIONS, _JAVA_OPTIONS]
+
+flows:
+  - perf/executions.spec.ts
+  - perf/definitions.spec.ts
+  - perf/definition.spec.ts
+
+blocking: on
