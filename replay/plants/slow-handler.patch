@@ -1,0 +1,12 @@
+diff --git a/rest/src/main/java/com/netflix/conductor/rest/controllers/MetadataResource.java b/rest/src/main/java/com/netflix/conductor/rest/controllers/MetadataResource.java
+index e9406d5bf..3702ce545 100644
+--- a/rest/src/main/java/com/netflix/conductor/rest/controllers/MetadataResource.java
++++ b/rest/src/main/java/com/netflix/conductor/rest/controllers/MetadataResource.java
+@@ -87,6 +87,7 @@ public class MetadataResource {
+     public WorkflowDef get(
+             @PathVariable("name") String name,
+             @RequestParam(value = "version", required = false) Integer version) {
++        java.util.concurrent.locks.LockSupport.parkNanos(510_000_000L);
+         return metadataService.getWorkflowDef(name, version);
+     }
+ 
